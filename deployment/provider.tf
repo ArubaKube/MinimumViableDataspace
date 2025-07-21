@@ -25,10 +25,14 @@ module "provider-qna-connector" {
     password = "provider-qna"
     url      = "jdbc:postgresql://${module.provider-postgres.database-url}/provider_qna"
   }
-  namespace     = kubernetes_namespace.ns.metadata.0.name
-  vault-url     = "http://provider-vault:8200"
+  namespace     = kubernetes_namespace.ns1.metadata.0.name
+  vault-url     = "http://provider-vault.${kubernetes_namespace.ns.metadata.0.name}.svc:8200"
   sts-token-url = "${module.provider-identityhub.sts-token-url}/token"
   useSVE        = var.useSVE
+  
+  providers = {
+    kubernetes = kubernetes.cl1
+  }
 }
 
 # Second provider connector "provider-manufacturing"
@@ -41,10 +45,14 @@ module "provider-manufacturing-connector" {
     password = "provider-manufacturing"
     url      = "jdbc:postgresql://${module.provider-postgres.database-url}/provider_manufacturing"
   }
-  namespace     = kubernetes_namespace.ns.metadata.0.name
-  vault-url     = "http://provider-vault:8200"
+  namespace     = kubernetes_namespace.ns2.metadata.0.name
+  vault-url     = "http://provider-vault.${kubernetes_namespace.ns.metadata.0.name}.svc:8200"
   sts-token-url = "${module.provider-identityhub.sts-token-url}/token"
   useSVE        = var.useSVE
+
+  providers = {
+    kubernetes = kubernetes.cl2
+  }
 }
 
 module "provider-identityhub" {

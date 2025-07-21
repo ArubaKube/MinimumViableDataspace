@@ -37,8 +37,8 @@ resource "kubernetes_deployment" "identityhub" {
 
       spec {
         container {
-          image_pull_policy = "Never"
-          image             = "identity-hub:latest"
+          image_pull_policy = "Always"
+          image             = "harbor.olivero.pro/edc/identity-hub:latest"
           name              = "identity-hub"
 
           env_from {

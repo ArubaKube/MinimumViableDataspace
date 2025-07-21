@@ -35,12 +35,22 @@ terraform {
 }
 
 provider "kubernetes" {
-  config_path = "~/.kube/config"
+  config_path = "~/MinimumViableDataspace/catalog.yaml"
+}
+
+provider "kubernetes" {
+  alias = "cl1"
+  config_path = "~/MinimumViableDataspace/qna.yaml"
+}
+
+provider "kubernetes" {
+  alias = "cl2"
+  config_path = "~/MinimumViableDataspace/manufactoring.yaml"
 }
 
 provider "helm" {
   kubernetes = {
-    config_path = "~/.kube/config"
+    config_path = "~/MinimumViableDataspace/catalog.yaml"
   }
 }
 
@@ -48,4 +58,20 @@ resource "kubernetes_namespace" "ns" {
   metadata {
     name = "mvd"
   }
+}
+
+resource "kubernetes_namespace" "ns1" {
+  metadata {
+    name = "mvd1"
+  }
+
+  provider = kubernetes.cl1
+}
+
+resource "kubernetes_namespace" "ns2" {
+  metadata {
+    name = "mvd2"
+  }
+
+  provider = kubernetes.cl2
 }
