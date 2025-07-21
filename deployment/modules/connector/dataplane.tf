@@ -18,6 +18,8 @@
 #
 
 resource "kubernetes_deployment" "dataplane" {
+  provider = kubernetes.dataplane
+
   # needs a hard dependency, otherwise the dataplane registration fails, and it is not retried
   depends_on = [kubernetes_deployment.controlplane]
   metadata {
@@ -46,8 +48,8 @@ resource "kubernetes_deployment" "dataplane" {
       spec {
         container {
           name              = "dataplane-${lower(var.humanReadableName)}"
-          image             = "dataplane:latest"
-          image_pull_policy = "Never"
+          image             = "harbor.olivero.pro/edc/dataplane:latest"
+          image_pull_policy = "Always"
 
           env_from {
             config_map_ref {
@@ -101,6 +103,8 @@ resource "kubernetes_deployment" "dataplane" {
 }
 
 resource "kubernetes_config_map" "dataplane-config" {
+  provider = kubernetes.dataplane
+
   metadata {
     name      = "${lower(var.humanReadableName)}-dataplane-config"
     namespace = var.namespace-dataplane

@@ -18,6 +18,8 @@
 #
 
 resource "kubernetes_deployment" "controlplane" {
+  provider = kubernetes.controlplane
+
   metadata {
     name      = "${lower(var.humanReadableName)}-controlplane"
     namespace = var.namespace
@@ -44,8 +46,8 @@ resource "kubernetes_deployment" "controlplane" {
       spec {
         container {
           name              = "connector-${lower(var.humanReadableName)}"
-          image             = "controlplane:latest"
-          image_pull_policy = "Never"
+          image             = "harbor.olivero.pro/edc/controlplane:latest"
+          image_pull_policy = "Always"
 
           env_from {
             config_map_ref {
@@ -126,6 +128,8 @@ resource "kubernetes_deployment" "controlplane" {
 }
 
 resource "kubernetes_config_map" "participants-map" {
+  provider = kubernetes.controlplane
+
   metadata {
     name      = "${var.humanReadableName}-participants"
     namespace = var.namespace
@@ -138,6 +142,8 @@ resource "kubernetes_config_map" "participants-map" {
 }
 
 resource "kubernetes_config_map" "connector-config" {
+  provider = kubernetes.controlplane
+
   metadata {
     name      = "${lower(var.humanReadableName)}-controlplane-config"
     namespace = var.namespace

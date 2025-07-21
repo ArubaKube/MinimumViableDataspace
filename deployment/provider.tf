@@ -30,6 +30,11 @@ module "provider-qna-connector" {
   vault-url           = "http://provider-vault.${kubernetes_namespace.ns-provider-ctrl.metadata.0.name}.svc.cluster.local:8200"
   sts-token-url       = "${module.provider-identityhub.sts-token-url}/token"
   useSVE              = var.useSVE
+
+  providers = {
+    kubernetes.controlplane = kubernetes
+    kubernetes.dataplane    = kubernetes.mvd-qna
+  }
 }
 
 # Second provider connector "provider-manufacturing"
@@ -47,6 +52,11 @@ module "provider-manufacturing-connector" {
   vault-url           = "http://provider-vault.${kubernetes_namespace.ns-provider-ctrl.metadata.0.name}.svc.cluster.local:8200"
   sts-token-url       = "${module.provider-identityhub.sts-token-url}/token"
   useSVE              = var.useSVE
+
+  providers = {
+    kubernetes.controlplane = kubernetes
+    kubernetes.dataplane    = kubernetes.mvd-manufacturing
+  }
 }
 
 module "provider-identityhub" {
@@ -170,9 +180,49 @@ resource "kubernetes_namespace" "ns-provider-ctrl" {
   }
 }
 
+resource "kubernetes_manifest" "liqo-offloading-provider-ctrl" {
+  depends_on = [kubernetes_namespace.ns-provider-ctrl]
+
+  manifest = {
+    apiVersion = "offloading.liqo.io/v1beta1"
+    kind       = "NamespaceOffloading"
+    metadata = {
+      name      = "offloading"
+      namespace = kubernetes_namespace.ns-provider-ctrl.metadata.0.name
+    }
+    spec = {
+      clusterSelector = {
+        nodeSelectorTerms = []
+      }
+      namespaceMappingStrategy = "EnforceSameName"
+      podOffloadingStrategy    = "Local"
+    }
+  }
+}
+
 resource "kubernetes_namespace" "ns-provider-security" {
   metadata {
     name = "mvd-provider-security"
+  }
+}
+
+resource "kubernetes_manifest" "liqo-offloading-provider-security" {
+  depends_on = [kubernetes_namespace.ns-provider-security]
+
+  manifest = {
+    apiVersion = "offloading.liqo.io/v1beta1"
+    kind       = "NamespaceOffloading"
+    metadata = {
+      name      = "offloading"
+      namespace = kubernetes_namespace.ns-provider-security.metadata.0.name
+    }
+    spec = {
+      clusterSelector = {
+        nodeSelectorTerms = []
+      }
+      namespaceMappingStrategy = "EnforceSameName"
+      podOffloadingStrategy    = "Local"
+    }
   }
 }
 
@@ -180,11 +230,54 @@ resource "kubernetes_namespace" "ns-provider-data-manufac" {
   metadata {
     name = "mvd-provider-data-manufacturing"
   }
+  provider = kubernetes.mvd-manufacturing
 }
 
+resource "kubernetes_manifest" "liqo-offloading-provider-data-manufac" {
+  depends_on = [kubernetes_namespace.ns-provider-data-manufac]
+  provider   = kubernetes.mvd-manufacturing
+
+  manifest = {
+    apiVersion = "offloading.liqo.io/v1beta1"
+    kind       = "NamespaceOffloading"
+    metadata = {
+      name      = "offloading"
+      namespace = kubernetes_namespace.ns-provider-data-manufac.metadata.0.name
+    }
+    spec = {
+      clusterSelector = {
+        nodeSelectorTerms = []
+      }
+      namespaceMappingStrategy = "EnforceSameName"
+      podOffloadingStrategy    = "Local"
+    }
+  }
+}
 
 resource "kubernetes_namespace" "ns-provider-data-qna" {
   metadata {
     name = "mvd-provider-data-qna"
+  }
+  provider = kubernetes.mvd-qna
+}
+
+resource "kubernetes_manifest" "liqo-offloading-provider-data-qna" {
+  depends_on = [kubernetes_namespace.ns-provider-data-qna]
+  provider   = kubernetes.mvd-qna
+
+  manifest = {
+    apiVersion = "offloading.liqo.io/v1beta1"
+    kind       = "NamespaceOffloading"
+    metadata = {
+      name      = "offloading"
+      namespace = kubernetes_namespace.ns-provider-data-qna.metadata.0.name
+    }
+    spec = {
+      clusterSelector = {
+        nodeSelectorTerms = []
+      }
+      namespaceMappingStrategy = "EnforceSameName"
+      podOffloadingStrategy    = "Local"
+    }
   }
 }

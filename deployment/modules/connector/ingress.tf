@@ -18,6 +18,8 @@
 #
 
 resource "kubernetes_ingress_v1" "api-ingress" {
+  provider = kubernetes.controlplane
+
   metadata {
     name      = "${var.humanReadableName}-ingress"
     namespace = var.namespace
@@ -83,6 +85,8 @@ resource "kubernetes_ingress_v1" "api-ingress" {
 }
 
 resource "kubernetes_ingress_v1" "api-ingress-dataplane" {
+  provider = kubernetes.dataplane
+
   metadata {
     name      = "${var.humanReadableName}-ingress-data"
     namespace = var.namespace-dataplane

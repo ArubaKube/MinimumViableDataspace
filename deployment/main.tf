@@ -35,12 +35,24 @@ terraform {
 }
 
 provider "kubernetes" {
-  config_path = "${path.root}/mvd-origin"
+  config_path = "~/MinimumViableDataspace/cloud.kubeconfig"
+}
+
+provider "kubernetes" {
+  config_path = "~/MinimumViableDataspace/qna.yaml"
+
+  alias = "mvd-qna"
+}
+
+provider "kubernetes" {
+  config_path = "~/MinimumViableDataspace/manufacturing.yaml"
+
+  alias = "mvd-manufacturing"
 }
 
 provider "helm" {
   kubernetes = {
-    config_path = "${path.root}/mvd-origin"
+    config_path = "~/MinimumViableDataspace/cloud.kubeconfig"
   }
 }
 

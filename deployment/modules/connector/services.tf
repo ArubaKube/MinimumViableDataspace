@@ -18,6 +18,8 @@
 #
 
 resource "kubernetes_service" "controlplane-service" {
+  provider = kubernetes.controlplane
+
   metadata {
     name      = local.controlplane-service-name
     namespace = var.namespace
@@ -55,6 +57,8 @@ resource "kubernetes_service" "controlplane-service" {
 }
 
 resource "kubernetes_service" "dataplane-service" {
+  provider = kubernetes.dataplane
+
   metadata {
     name      = local.dataplane-service-name
     namespace = var.namespace-dataplane

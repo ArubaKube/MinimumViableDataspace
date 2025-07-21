@@ -29,6 +29,11 @@ module "consumer-connector" {
   namespace-dataplane = kubernetes_namespace.ns-consumer-data.metadata.0.name
   sts-token-url       = "${module.consumer-identityhub.sts-token-url}/token"
   useSVE              = var.useSVE
+
+  providers = {
+    kubernetes.controlplane = kubernetes
+    kubernetes.dataplane    = kubernetes
+  }
 }
 
 # consumer identity hub
