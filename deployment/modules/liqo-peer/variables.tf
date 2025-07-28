@@ -1,56 +1,56 @@
 # Cluster A Configuration
-variable "cluster_a_id" {
+variable "cluster_consumer_id" {
   type        = string
   description = "The cluster ID of cluster A"
 }
 
-variable "cluster_a_pod_cidr" {
+variable "cluster_consumer_pod_cidr" {
   type        = string
   description = "The pod CIDR of cluster A"
 }
 
-variable "cluster_a_external_cidr" {
+variable "cluster_consumer_external_cidr" {
   type        = string
   description = "The external CIDR of cluster A"
 }
 
-variable "cluster_a_wireguard_private_key" {
+variable "cluster_consumer_wireguard_private_key" {
   type        = string
   description = "Base64 encoded Wireguard private key for cluster A (optional - will be auto-generated if empty)"
   default     = ""
   sensitive   = true
 }
 
-variable "cluster_a_wireguard_public_key" {
+variable "cluster_consumer_wireguard_public_key" {
   type        = string
   description = "Base64 encoded Wireguard public key for cluster A (optional - will be auto-generated if empty)"
   default     = ""
 }
 
 # Cluster B Configuration
-variable "cluster_b_id" {
+variable "cluster_provider_id" {
   type        = string
   description = "The cluster ID of cluster B"
 }
 
-variable "cluster_b_pod_cidr" {
+variable "cluster_provider_pod_cidr" {
   type        = string
   description = "The pod CIDR of cluster B"
 }
 
-variable "cluster_b_external_cidr" {
+variable "cluster_provider_external_cidr" {
   type        = string
   description = "The external CIDR of cluster B"
 }
 
-variable "cluster_b_wireguard_private_key" {
+variable "cluster_provider_wireguard_private_key" {
   type        = string
   description = "Base64 encoded Wireguard private key for cluster B (optional - will be auto-generated if empty)"
   default     = ""
   sensitive   = true
 }
 
-variable "cluster_b_wireguard_public_key" {
+variable "cluster_provider_wireguard_public_key" {
   type        = string
   description = "Base64 encoded Wireguard public key for cluster B (optional - will be auto-generated if empty)"
   default     = ""
@@ -59,11 +59,11 @@ variable "cluster_b_wireguard_public_key" {
 # Gateway Configuration
 variable "gateway_server_cluster" {
   type        = string
-  description = "Which cluster acts as the gateway server ('cluster_a' or 'cluster_b')"
-  default     = "cluster_a"
+  description = "Which cluster acts as the gateway server ('cluster_consumer' or 'cluster_provider')"
+  default     = "cluster_provider"
   validation {
-    condition     = contains(["cluster_a", "cluster_b"], var.gateway_server_cluster)
-    error_message = "gateway_server_cluster must be either 'cluster_a' or 'cluster_b'."
+    condition     = contains(["cluster_consumer", "cluster_provider"], var.gateway_server_cluster)
+    error_message = "gateway_server_cluster must be either 'cluster_consumer' or 'cluster_provider'."
   }
 }
 
@@ -86,26 +86,26 @@ variable "mtu" {
 }
 
 # Authentication Configuration
-variable "cluster_a_auth_user_name" {
+variable "cluster_consumer_auth_user_name" {
   type        = string
   description = "Common Name (CN) of the certificate used by cluster A for authentication"
   default     = "liqo-cluster-a"
 }
 
-variable "cluster_b_auth_user_name" {
+variable "cluster_provider_auth_user_name" {
   type        = string
   description = "Common Name (CN) of the certificate used by cluster B for authentication"
   default     = "liqo-cluster-b"
 }
 
-variable "cluster_a_kubeconfig" {
+variable "cluster_consumer_kubeconfig" {
   type        = string
   description = "Base64 encoded kubeconfig for cluster A (used by cluster B to authenticate)"
   default     = ""
   sensitive   = true
 }
 
-variable "cluster_b_kubeconfig" {
+variable "cluster_provider_kubeconfig" {
   type        = string
   description = "Base64 encoded kubeconfig for cluster B (used by cluster A to authenticate)"
   default     = ""
@@ -119,37 +119,37 @@ variable "enable_offloading" {
   default     = false
 }
 
-variable "cluster_a_request_cpu" {
+variable "cluster_consumer_request_cpu" {
   type        = string
   description = "CPU resources requested by cluster A from cluster B"
   default     = "4"
 }
 
-variable "cluster_a_request_memory" {
+variable "cluster_consumer_request_memory" {
   type        = string
   description = "Memory resources requested by cluster A from cluster B"
   default     = "8Gi"
 }
 
-variable "cluster_b_request_cpu" {
+variable "cluster_provider_request_cpu" {
   type        = string
   description = "CPU resources requested by cluster B from cluster A"
   default     = "4"
 }
 
-variable "cluster_b_request_memory" {
+variable "cluster_provider_request_memory" {
   type        = string
   description = "Memory resources requested by cluster B from cluster A"
   default     = "8Gi"
 }
 
-variable "cluster_a_offloaded_namespaces" {
+variable "cluster_consumer_offloaded_namespaces" {
   type        = list(string)
   description = "List of namespaces on cluster A to enable for offloading"
   default     = []
 }
 
-variable "cluster_b_offloaded_namespaces" {
+variable "cluster_provider_offloaded_namespaces" {
   type        = list(string)
   description = "List of namespaces on cluster B to enable for offloading"
   default     = []
