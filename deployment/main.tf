@@ -56,6 +56,22 @@ provider "helm" {
   }
 }
 
+provider "helm" {
+  kubernetes = {
+    config_path = "~/MinimumViableDataspace/qna.yaml"
+  }
+
+  alias = "mvd-qna"
+}
+
+provider "helm" {
+  kubernetes = {
+    config_path = "~/MinimumViableDataspace/manufacturing.yaml"
+  }
+
+  alias = "mvd-manufacturing"
+}
+
 resource "kubernetes_namespace" "ns-issuer" {
   metadata {
     name = "mvd-issuer"
