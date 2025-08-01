@@ -43,11 +43,39 @@ resource "null_resource" "liqoctl_peer" {
       # Get the liqoctl path from the download step
       LIQOCTL_PATH=$(cat /tmp/liqoctl_path)
       
-      # Execute the peering command
-      "$LIQOCTL_PATH" peer --remote-kubeconfig ${var.remote_kubeconfig_path} \
+      # Execute the peering command with all available flags
+      "$LIQOCTL_PATH" peer \
+        --remote-kubeconfig ${var.remote_kubeconfig_path} \
         --kubeconfig ${var.local_kubeconfig_path} \
         ${var.in_band ? "--in-band" : ""} \
-        ${var.gw_client_address != "" ? "--gw-client-address ${var.gw_client_address}" : ""}
+        ${var.gw_client_address != "" ? "--gw-client-address ${var.gw_client_address}" : ""} \
+        ${var.gw_client_port != null ? "--gw-client-port ${var.gw_client_port}" : ""} \
+        --gw-server-service-type ${var.gw_server_service_type} \
+        --gw-server-service-port ${var.gw_server_service_port} \
+        ${var.gw_server_service_nodeport != null ? "--gw-server-service-nodeport ${var.gw_server_service_nodeport}" : ""} \
+        ${var.gw_server_service_loadbalancerip != "" ? "--gw-server-service-loadbalancerip ${var.gw_server_service_loadbalancerip}" : ""} \
+        --gw-server-service-location ${var.gw_server_service_location} \
+        --mtu ${var.mtu} \
+        ${var.cpu != "" ? "--cpu ${var.cpu}" : ""} \
+        ${var.memory != "" ? "--memory ${var.memory}" : ""} \
+        ${var.pods != "" ? "--pods ${var.pods}" : ""} \
+        ${var.create_resource_slice ? "--create-resource-slice" : ""} \
+        ${var.create_virtual_node ? "--create-virtual-node" : ""} \
+        ${var.networking_disabled ? "--networking-disabled" : ""} \
+        --resource-slice-class ${var.resource_slice_class} \
+        ${var.cluster != "" ? "--cluster ${var.cluster}" : ""} \
+        ${var.context != "" ? "--context ${var.context}" : ""} \
+        ${var.user != "" ? "--user ${var.user}" : ""} \
+        ${var.remote_cluster != "" ? "--remote-cluster ${var.remote_cluster}" : ""} \
+        ${var.remote_context != "" ? "--remote-context ${var.remote_context}" : ""} \
+        ${var.remote_user != "" ? "--remote-user ${var.remote_user}" : ""} \
+        --namespace ${var.namespace} \
+        --remote-namespace ${var.remote_namespace} \
+        ${var.proxy_url != "" ? "--proxy-url ${var.proxy_url}" : ""} \
+        --timeout ${var.timeout} \
+        ${var.skip_validation ? "--skip-validation" : ""} \
+        ${var.verbose ? "--verbose" : ""} \
+        ${var.skip_confirm ? "--skip-confirm" : ""}
     EOT
   }
 
