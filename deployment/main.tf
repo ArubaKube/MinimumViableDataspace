@@ -31,6 +31,10 @@ terraform {
       // used for Hashicorp Vault
       source = "hashicorp/helm"
     }
+
+    liqo = {
+      source = "liqo-provider/liqo/liqo"
+    }
   }
 }
 
@@ -76,4 +80,26 @@ resource "kubernetes_namespace" "ns-issuer" {
   metadata {
     name = "mvd-issuer"
   }
+}
+
+provider "liqo" {
+  kubernetes = {
+    config_path = "/home/ale/MinimumViableDataspace/cloud.kubeconfig"
+  }
+}
+
+provider "liqo" {
+  kubernetes = {
+    config_path = "/home/ale/MinimumViableDataspace/qna.yaml"
+  }
+
+  alias = "mvd-qna"
+}
+
+provider "liqo" {
+  kubernetes = {
+    config_path = "/home/ale/MinimumViableDataspace/manufacturing.yaml"
+  }
+
+  alias = "mvd-manufacturing"
 }

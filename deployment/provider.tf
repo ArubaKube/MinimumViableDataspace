@@ -18,8 +18,8 @@
 # first provider connector "provider-qna"
 module "provider-qna-connector" {
   depends_on = [
-    module.liqoctl-unpeer-qna-cloud,
-    module.liqoctl-unpeer-manufacturing-cloud
+    liqo_peer.cloud-qna,
+    liqo_peer.qna-cloud
   ]
 
   source            = "./modules/connector"
@@ -45,8 +45,8 @@ module "provider-qna-connector" {
 # Second provider connector "provider-manufacturing"
 module "provider-manufacturing-connector" {
   depends_on = [
-    module.liqoctl-unpeer-manufacturing-cloud,
-    module.liqoctl-unpeer-qna-cloud
+    liqo_peer.cloud-manufacturing,
+    liqo_peer.manufacturing-cloud
   ]
 
   source            = "./modules/connector"
@@ -70,7 +70,7 @@ module "provider-manufacturing-connector" {
 }
 
 module "provider-identityhub" {
-  depends_on        = [module.provider-vault, module.liqoctl-unpeer-manufacturing-cloud, module.liqoctl-unpeer-qna-cloud]
+  depends_on        = [module.provider-vault, liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
   source            = "./modules/identity-hub"
   credentials-dir   = dirname("./assets/credentials/k8s/provider/")
   humanReadableName = "provider-identityhub"
@@ -90,7 +90,7 @@ module "provider-identityhub" {
 
 # Catalog server runtime
 module "provider-catalog-server" {
-  depends_on = [module.provider-vault, module.liqoctl-unpeer-manufacturing-cloud, module.liqoctl-unpeer-qna-cloud]
+  depends_on = [module.provider-vault, liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
 
   source            = "./modules/catalog-server"
   humanReadableName = "provider-catalog-server"
@@ -187,63 +187,79 @@ resource "kubernetes_config_map" "postgres-initdb-config-ih" {
 }
 
 resource "kubernetes_namespace" "ns-provider-ctrl" {
-  depends_on = [module.liqoctl-unpeer-manufacturing-cloud, module.liqoctl-unpeer-qna-cloud]
+  depends_on = [liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
 
   metadata {
     name = "mvd-provider-ctrl"
   }
 }
 
-resource "kubernetes_manifest" "liqo-offloading-provider-ctrl" {
+resource "liqo_offload" "provider-ctrl" {
   depends_on = [kubernetes_namespace.ns-provider-ctrl]
 
-  manifest = {
-    apiVersion = "offloading.liqo.io/v1beta1"
-    kind       = "NamespaceOffloading"
-    metadata = {
-      name      = "offloading"
-      namespace = kubernetes_namespace.ns-provider-ctrl.metadata.0.name
-    }
-    spec = {
-      clusterSelector = {
-        nodeSelectorTerms = []
-      }
-      namespaceMappingStrategy = "EnforceSameName"
-      podOffloadingStrategy    = "Local"
-    }
-  }
+  namespace                  = kubernetes_namespace.ns-provider-ctrl.metadata.0.name
+  pod_offloading_strategy    = "Local"
+  namespace_mapping_strategy = "EnforceSameName"
 }
 
+# resource "kubernetes_manifest" "liqo-offloading-provider-ctrl" {
+#   depends_on = [kubernetes_namespace.ns-provider-ctrl]
+
+#   manifest = {
+#     apiVersion = "offloading.liqo.io/v1beta1"
+#     kind       = "NamespaceOffloading"
+#     metadata = {
+#       name      = "offloading"
+#       namespace = kubernetes_namespace.ns-provider-ctrl.metadata.0.name
+#     }
+#     spec = {
+#       clusterSelector = {
+#         nodeSelectorTerms = []
+#       }
+#       namespaceMappingStrategy = "EnforceSameName"
+#       podOffloadingStrategy    = "Local"
+#     }
+#   }
+# }
+
 resource "kubernetes_namespace" "ns-provider-security" {
-  depends_on = [module.liqoctl-unpeer-manufacturing-cloud, module.liqoctl-unpeer-qna-cloud]
+  depends_on = [liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
 
   metadata {
     name = "mvd-provider-security"
   }
 }
 
-resource "kubernetes_manifest" "liqo-offloading-provider-security" {
+resource "liqo_offload" "provider-security" {
   depends_on = [kubernetes_namespace.ns-provider-security]
 
-  manifest = {
-    apiVersion = "offloading.liqo.io/v1beta1"
-    kind       = "NamespaceOffloading"
-    metadata = {
-      name      = "offloading"
-      namespace = kubernetes_namespace.ns-provider-security.metadata.0.name
-    }
-    spec = {
-      clusterSelector = {
-        nodeSelectorTerms = []
-      }
-      namespaceMappingStrategy = "EnforceSameName"
-      podOffloadingStrategy    = "Local"
-    }
-  }
+  namespace                  = kubernetes_namespace.ns-provider-security.metadata.0.name
+  pod_offloading_strategy    = "Local"
+  namespace_mapping_strategy = "EnforceSameName"
 }
 
+# resource "kubernetes_manifest" "liqo-offloading-provider-security" {
+#   depends_on = [kubernetes_namespace.ns-provider-security]
+
+#   manifest = {
+#     apiVersion = "offloading.liqo.io/v1beta1"
+#     kind       = "NamespaceOffloading"
+#     metadata = {
+#       name      = "offloading"
+#       namespace = kubernetes_namespace.ns-provider-security.metadata.0.name
+#     }
+#     spec = {
+#       clusterSelector = {
+#         nodeSelectorTerms = []
+#       }
+#       namespaceMappingStrategy = "EnforceSameName"
+#       podOffloadingStrategy    = "Local"
+#     }
+#   }
+# }
+
 resource "kubernetes_namespace" "ns-provider-data-manufac" {
-  depends_on = [module.liqoctl-unpeer-manufacturing-cloud, module.liqoctl-unpeer-qna-cloud]
+  depends_on = [liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
 
   metadata {
     name = "mvd-provider-data-manufacturing"
@@ -251,29 +267,38 @@ resource "kubernetes_namespace" "ns-provider-data-manufac" {
   provider = kubernetes.mvd-manufacturing
 }
 
-resource "kubernetes_manifest" "liqo-offloading-provider-data-manufac" {
+resource "liqo_offload" "provider-data-manufac" {
   depends_on = [kubernetes_namespace.ns-provider-data-manufac]
-  provider   = kubernetes.mvd-manufacturing
+  provider   = liqo.mvd-manufacturing
 
-  manifest = {
-    apiVersion = "offloading.liqo.io/v1beta1"
-    kind       = "NamespaceOffloading"
-    metadata = {
-      name      = "offloading"
-      namespace = kubernetes_namespace.ns-provider-data-manufac.metadata.0.name
-    }
-    spec = {
-      clusterSelector = {
-        nodeSelectorTerms = []
-      }
-      namespaceMappingStrategy = "EnforceSameName"
-      podOffloadingStrategy    = "Local"
-    }
-  }
+  namespace                  = kubernetes_namespace.ns-provider-data-manufac.metadata.0.name
+  pod_offloading_strategy    = "Local"
+  namespace_mapping_strategy = "EnforceSameName"
 }
 
+# resource "kubernetes_manifest" "liqo-offloading-provider-data-manufac" {
+#   depends_on = [kubernetes_namespace.ns-provider-data-manufac]
+#   provider   = kubernetes.mvd-manufacturing
+
+#   manifest = {
+#     apiVersion = "offloading.liqo.io/v1beta1"
+#     kind       = "NamespaceOffloading"
+#     metadata = {
+#       name      = "offloading"
+#       namespace = kubernetes_namespace.ns-provider-data-manufac.metadata.0.name
+#     }
+#     spec = {
+#       clusterSelector = {
+#         nodeSelectorTerms = []
+#       }
+#       namespaceMappingStrategy = "EnforceSameName"
+#       podOffloadingStrategy    = "Local"
+#     }
+#   }
+# }
+
 resource "kubernetes_namespace" "ns-provider-data-qna" {
-  depends_on = [module.liqoctl-unpeer-manufacturing-cloud, module.liqoctl-unpeer-qna-cloud]
+  depends_on = [liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
 
   metadata {
     name = "mvd-provider-data-qna"
@@ -281,23 +306,32 @@ resource "kubernetes_namespace" "ns-provider-data-qna" {
   provider = kubernetes.mvd-qna
 }
 
-resource "kubernetes_manifest" "liqo-offloading-provider-data-qna" {
+resource "liqo_offload" "provider-data-qna" {
   depends_on = [kubernetes_namespace.ns-provider-data-qna]
-  provider   = kubernetes.mvd-qna
+  provider   = liqo.mvd-qna
 
-  manifest = {
-    apiVersion = "offloading.liqo.io/v1beta1"
-    kind       = "NamespaceOffloading"
-    metadata = {
-      name      = "offloading"
-      namespace = kubernetes_namespace.ns-provider-data-qna.metadata.0.name
-    }
-    spec = {
-      clusterSelector = {
-        nodeSelectorTerms = []
-      }
-      namespaceMappingStrategy = "EnforceSameName"
-      podOffloadingStrategy    = "Local"
-    }
-  }
+  namespace                  = kubernetes_namespace.ns-provider-data-qna.metadata.0.name
+  pod_offloading_strategy    = "Local"
+  namespace_mapping_strategy = "EnforceSameName"
 }
+
+# resource "kubernetes_manifest" "liqo-offloading-provider-data-qna" {
+#   depends_on = [kubernetes_namespace.ns-provider-data-qna]
+#   provider   = kubernetes.mvd-qna
+
+#   manifest = {
+#     apiVersion = "offloading.liqo.io/v1beta1"
+#     kind       = "NamespaceOffloading"
+#     metadata = {
+#       name      = "offloading"
+#       namespace = kubernetes_namespace.ns-provider-data-qna.metadata.0.name
+#     }
+#     spec = {
+#       clusterSelector = {
+#         nodeSelectorTerms = []
+#       }
+#       namespaceMappingStrategy = "EnforceSameName"
+#       podOffloadingStrategy    = "Local"
+#     }
+#   }
+# }

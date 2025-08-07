@@ -6,7 +6,7 @@ resource "helm_release" "liqo" {
 
   create_namespace = true
 
-  set = [
+  set = concat([
     {
       name  = "discovery.config.clusterID"
       value = var.cluster_id
@@ -24,12 +24,11 @@ resource "helm_release" "liqo" {
       value = var.service_cidr
     },
     {
-      name  = "ipam.reservedSubnets"
-      value = "{${join(",", var.reserved_subnets)}}"
-    },
-    {
       name  = "telemetry.enabled"
       value = var.telemetry_enabled
     }
-  ]
+  ], length(var.reserved_subnets) > 0 ? [{
+    name  = "ipam.reservedSubnets"
+    value = "{${join(",", var.reserved_subnets)}}"
+  }] : [])
 }
