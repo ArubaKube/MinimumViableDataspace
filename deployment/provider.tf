@@ -19,7 +19,7 @@
 module "provider-qna-connector" {
   depends_on = [
     liqo_peer.cloud-qna,
-    liqo_peer.qna-cloud
+    liqo_offload.provider-data-qna,
   ]
 
   source            = "./modules/connector"
@@ -38,7 +38,7 @@ module "provider-qna-connector" {
 
   providers = {
     kubernetes.controlplane = kubernetes
-    kubernetes.dataplane    = kubernetes.mvd-qna
+    kubernetes.dataplane    = kubernetes
   }
 }
 
@@ -46,7 +46,7 @@ module "provider-qna-connector" {
 module "provider-manufacturing-connector" {
   depends_on = [
     liqo_peer.cloud-manufacturing,
-    liqo_peer.manufacturing-cloud
+    liqo_offload.provider-data-manufac,
   ]
 
   source            = "./modules/connector"
@@ -65,12 +65,12 @@ module "provider-manufacturing-connector" {
 
   providers = {
     kubernetes.controlplane = kubernetes
-    kubernetes.dataplane    = kubernetes.mvd-manufacturing
+    kubernetes.dataplane    = kubernetes
   }
 }
 
 module "provider-identityhub" {
-  depends_on        = [module.provider-vault, liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
+  depends_on        = [module.provider-vault, liqo_peer.cloud-manufacturing]
   source            = "./modules/identity-hub"
   credentials-dir   = dirname("./assets/credentials/k8s/provider/")
   humanReadableName = "provider-identityhub"
@@ -90,7 +90,7 @@ module "provider-identityhub" {
 
 # Catalog server runtime
 module "provider-catalog-server" {
-  depends_on = [module.provider-vault, liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
+  depends_on = [module.provider-vault, liqo_peer.cloud-manufacturing]
 
   source            = "./modules/catalog-server"
   humanReadableName = "provider-catalog-server"
@@ -187,7 +187,7 @@ resource "kubernetes_config_map" "postgres-initdb-config-ih" {
 }
 
 resource "kubernetes_namespace" "ns-provider-ctrl" {
-  depends_on = [liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
+  depends_on = [liqo_peer.cloud-manufacturing]
 
   metadata {
     name = "mvd-provider-ctrl"
@@ -223,7 +223,7 @@ resource "liqo_offload" "provider-ctrl" {
 # }
 
 resource "kubernetes_namespace" "ns-provider-security" {
-  depends_on = [liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
+  depends_on = [liqo_peer.cloud-manufacturing]
 
   metadata {
     name = "mvd-provider-security"
@@ -259,21 +259,33 @@ resource "liqo_offload" "provider-security" {
 # }
 
 resource "kubernetes_namespace" "ns-provider-data-manufac" {
-  depends_on = [liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
+  depends_on = [liqo_peer.cloud-manufacturing]
 
   metadata {
     name = "mvd-provider-data-manufacturing"
   }
-  provider = kubernetes.mvd-manufacturing
+  provider = kubernetes
 }
 
 resource "liqo_offload" "provider-data-manufac" {
   depends_on = [kubernetes_namespace.ns-provider-data-manufac]
-  provider   = liqo.mvd-manufacturing
+  provider   = liqo
 
   namespace                  = kubernetes_namespace.ns-provider-data-manufac.metadata.0.name
-  pod_offloading_strategy    = "Local"
+  pod_offloading_strategy    = "Remote"
   namespace_mapping_strategy = "EnforceSameName"
+
+  cluster_selector_terms = [
+    {
+      match_expressions = [
+        {
+          key      = "liqo.io/remote-cluster-id"
+          operator = "In"
+          values   = ["manufacturing"]
+        },
+      ]
+    }
+  ]
 }
 
 # resource "kubernetes_manifest" "liqo-offloading-provider-data-manufac" {
@@ -298,21 +310,33 @@ resource "liqo_offload" "provider-data-manufac" {
 # }
 
 resource "kubernetes_namespace" "ns-provider-data-qna" {
-  depends_on = [liqo_peer.cloud-manufacturing, liqo_peer.qna-cloud]
+  depends_on = [liqo_peer.cloud-manufacturing]
 
   metadata {
     name = "mvd-provider-data-qna"
   }
-  provider = kubernetes.mvd-qna
+  provider = kubernetes
 }
 
 resource "liqo_offload" "provider-data-qna" {
   depends_on = [kubernetes_namespace.ns-provider-data-qna]
-  provider   = liqo.mvd-qna
+  provider   = liqo
 
   namespace                  = kubernetes_namespace.ns-provider-data-qna.metadata.0.name
-  pod_offloading_strategy    = "Local"
+  pod_offloading_strategy    = "Remote"
   namespace_mapping_strategy = "EnforceSameName"
+
+  cluster_selector_terms = [
+    {
+      match_expressions = [
+        {
+          key      = "liqo.io/remote-cluster-id"
+          operator = "In"
+          values   = ["qna"]
+        },
+      ]
+    }
+  ]
 }
 
 # resource "kubernetes_manifest" "liqo-offloading-provider-data-qna" {

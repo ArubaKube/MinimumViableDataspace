@@ -60,25 +60,3 @@ resource "liqo_peer" "cloud-manufacturing" {
   gw_client_address = "176.107.147.153"
   in_band           = true
 }
-
-resource "liqo_peer" "qna-cloud" {
-  depends_on = [liqo_peer.cloud-qna]
-
-  provider = liqo.mvd-qna
-
-  remote_kubeconfig = "/home/ale/MinimumViableDataspace/cloud.kubeconfig"
-
-  gw_client_address = "176.107.147.90"
-  in_band           = true
-}
-
-resource "liqo_peer" "manufacturing-cloud" {
-  depends_on = [liqo_peer.cloud-manufacturing]
-
-  provider = liqo.mvd-manufacturing
-
-  remote_kubeconfig = "/home/ale/MinimumViableDataspace/cloud.kubeconfig"
-
-  gw_client_address = "176.107.147.153"
-  in_band           = true
-}
